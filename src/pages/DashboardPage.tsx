@@ -19,6 +19,7 @@ import { useApplications } from "../hooks/useApplications";
 import {
   addApplication,
   deleteApplication,
+  restoreApplication,
   updateApplication,
 } from "../features/applications/api";
 import { COLUMNS } from "../features/applications/constants";
@@ -113,16 +114,30 @@ export default function DashboardPage() {
     }
   };
 
-  const confirmDelete = async () => {
-    if (!user || !toDelete) return;
-    try {
-      await deleteApplication(user.uid, toDelete.id);
-      notify("Application deleted");
-    } catch {
-      notify("Failed to delete application.", "error");
-    }
-    setToDelete(null);
-  };
+const handleUndo = async (app: Application) => {
+  if (!user) return;
+  try {
+    await restoreApplication(user.uid, app);
+    notify("Application restored");
+  } catch {
+    notify("Failed to restore application.", "error");
+  }
+};
+
+const confirmDelete = async () => {
+  if (!user || !toDelete) return;
+  const target = toDelete;
+  setToDelete(null);
+  try {
+    await deleteApplication(user.uid, target.id);
+    notify("Application deleted", "info", {
+      label: "Undo",
+      onClick: () => handleUndo(target),
+    });
+  } catch {
+    notify("Failed to delete application.", "error");
+  }
+};
 
   const confirmLogout = async () => {
     setLogoutOpen(false);

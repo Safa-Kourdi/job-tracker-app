@@ -1,6 +1,7 @@
 import {
   collection,
   addDoc,
+  setDoc,
   updateDoc,
   deleteDoc,
   doc,
@@ -24,6 +25,11 @@ export const updateApplication = (
 
 export const deleteApplication = (uid: string, id: string) =>
   deleteDoc(doc(db, "users", uid, "applications", id));
+
+export const restoreApplication = (uid: string, app: Application) => {
+  const { id, ...data } = app;
+  return setDoc(doc(db, "users", uid, "applications", id), data);
+};
 
 export const subscribeApplications = (
   uid: string,
