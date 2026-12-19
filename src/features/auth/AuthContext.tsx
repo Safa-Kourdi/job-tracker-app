@@ -7,10 +7,12 @@ import {
 } from "react";
 import {
   type User,
+  type UserCredential,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signInWithPopup,
+  signInAnonymously,
   signOut,
 } from "firebase/auth";
 import { auth, googleProvider } from "../../lib/firebase";
@@ -21,6 +23,7 @@ interface AuthCtx {
   login: (email: string, password: string) => Promise<unknown>;
   register: (email: string, password: string) => Promise<unknown>;
   loginWithGoogle: () => Promise<unknown>;
+  loginAsGuest: () => Promise<UserCredential>;
   logout: () => Promise<void>;
 }
 
@@ -43,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login: (e, p) => signInWithEmailAndPassword(auth, e, p),
     register: (e, p) => createUserWithEmailAndPassword(auth, e, p),
     loginWithGoogle: () => signInWithPopup(auth, googleProvider),
+    loginAsGuest: () => signInAnonymously(auth),
     logout: () => signOut(auth),
   };
 

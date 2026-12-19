@@ -11,6 +11,7 @@ import {
 } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import type { Application, ApplicationInput } from "../../types/application";
+import {DEMO_ITEMS} from "./demoData";
 
 const col = (uid: string) => collection(db, "users", uid, "applications");
 
@@ -47,3 +48,12 @@ export const subscribeApplications = (
       ),
     onError,
   );
+
+  export const seedDemo = async (uid: string) => {
+    const now = Date.now();
+    await Promise.all(
+      DEMO_ITEMS.map(({ daysAgo, ...data }) =>
+        addDoc(col(uid), { ...data, createdAt: now - daysAgo * 86400000 }),
+      ),
+    );
+  };

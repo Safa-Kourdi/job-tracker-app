@@ -17,6 +17,7 @@ import {
 import GoogleIcon from "@mui/icons-material/Google";
 import { useAuth } from "../features/auth/AuthContext";
 import { useNotify } from "../context/SnackbarContext";
+import { seedDemo } from "../features/applications/api";
 
 const schema = z.object({
   email: z.string().email("Invalid email"),
@@ -25,11 +26,12 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export default function LoginPage() {
-  const { login, register: signup, loginWithGoogle } = useAuth();
+  const { login, register: signup, loginWithGoogle, loginAsGuest } = useAuth();
   const navigate = useNavigate();
   const notify = useNotify();
   const [isRegister, setIsRegister] = useState(false);
   const [error, setError] = useState("");
+  const [guestLoading, setGuestLoading] = useState(false);
 
   const {
     register,
@@ -66,6 +68,21 @@ const google = async () => {
     navigate("/");
   } catch {
     setError("Google sign-in failed.");
+  }
+};
+
+const guest = async () => {
+  setError("");
+  setGuestLoading(true);
+  try {
+    const cred = await loginAsGuest();
+    await seedDemo(cred.user.uid);
+    notify("Welcome to the demo!", "info");
+    navigate("/");
+  } catch {
+    setError("Could not start the demo. Please try again.");
+  } finally {
+    setGuestLoading(false);
   }
 };
 
@@ -122,7 +139,14 @@ const google = async () => {
           >
             Continue with Google
           </Button>
-
+          <Button
+            variant="contained"
+            color="success"
+            onClick={guest}
+            disabled={guestLoading}
+          >
+            {guestLoading ? "Preparing demo..." : "Try demo (no sign-up)"}
+          </Button>
           <Typography variant="body2" sx={{ textAlign: "center" }}>
             <Link
               component="button"

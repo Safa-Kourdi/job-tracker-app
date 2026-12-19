@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Box,
+  Alert,
   Button,
   CircularProgress,
   Container,
@@ -233,7 +234,24 @@ const confirmDelete = async () => {
           </Button>
         </Stack>
       </Stack> */}
-
+      {user?.isAnonymous && (
+        <Alert
+          severity="info"
+          sx={{ mb: 3 }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={() => setLogoutOpen(true)}
+            >
+              Exit demo
+            </Button>
+          }
+        >
+          You're exploring a demo with sample data. Register to keep your own
+          applications.
+        </Alert>
+      )}
       {loading ? (
         <Box sx={{ textAlign: "center", mt: 6 }}>
           <CircularProgress />
@@ -283,9 +301,14 @@ const confirmDelete = async () => {
         <DialogTitle>Delete application?</DialogTitle>
         <DialogContent>
           <DialogContentText>
+            {user?.isAnonymous
+              ? "Demo data will be lost when you exit."
+              : "Are you sure you want to sign out of your account?"}
+          </DialogContentText>
+          {/* <DialogContentText>
             {toDelete?.company} - {toDelete?.position} will be removed
             permanently.
-          </DialogContentText>
+          </DialogContentText> */}
         </DialogContent>
         <DialogActions
           sx={{
