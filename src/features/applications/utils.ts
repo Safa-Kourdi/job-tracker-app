@@ -61,6 +61,9 @@ export function exportCsv(apps: Application[]) {
     "Salary",
     "Link",
     "Follow-up date",
+    "Contact name",
+    "Contact email",
+    "Contact phone",
     "Notes",
     "Created",
   ];
@@ -74,6 +77,9 @@ export function exportCsv(apps: Application[]) {
       a.salary ?? "",
       a.link ?? "",
       a.followUpDate ?? "",
+      a.contactName ?? "",
+      a.contactEmail ?? "",
+      a.contactPhone ?? "",
       a.notes ?? "",
       new Date(a.createdAt).toISOString().slice(0, 10),
     ]
@@ -81,7 +87,6 @@ export function exportCsv(apps: Application[]) {
       .join(","),
   );
 
-  // \uFEFF عشان Excel يقرأ العربي صح
   const csv = "\uFEFF" + [headers.map(esc).join(","), ...rows].join("\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);

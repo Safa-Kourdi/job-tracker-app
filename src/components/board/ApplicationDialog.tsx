@@ -5,9 +5,13 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
   MenuItem,
   Stack,
   TextField,
+  Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { COLUMNS } from "../../features/applications/constants";
 import type {
@@ -15,7 +19,6 @@ import type {
   ApplicationInput,
   Status,
 } from "../../types/application";
-import { useMediaQuery, useTheme } from "@mui/material";
 
 interface Props {
   open: boolean;
@@ -32,7 +35,11 @@ const empty: ApplicationInput = {
   link: "",
   notes: "",
   followUpDate: "",
+  contactName: "",
+  contactEmail: "",
+  contactPhone: "",
 };
+
 export default function ApplicationDialog({
   open,
   initial,
@@ -54,18 +61,6 @@ export default function ApplicationDialog({
     </Dialog>
   );
 }
-// export default function ApplicationDialog({
-//   open,
-//   initial,
-//   onClose,
-//   onSave,
-// }: Props) {
-//   return (
-//     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-//       <DialogForm initial={initial} onClose={onClose} onSave={onSave} />
-//     </Dialog>
-//   );
-// }
 
 function DialogForm({ initial, onClose, onSave }: Omit<Props, "open">) {
   const [form, setForm] = useState<ApplicationInput>(
@@ -78,12 +73,17 @@ function DialogForm({ initial, onClose, onSave }: Omit<Props, "open">) {
           link: initial.link ?? "",
           notes: initial.notes ?? "",
           followUpDate: initial.followUpDate ?? "",
+          contactName: initial.contactName ?? "",
+          contactEmail: initial.contactEmail ?? "",
+          contactPhone: initial.contactPhone ?? "",
         }
       : empty,
   );
-  const [errors, setErrors] = useState<{ company?: string; position?: string }>(
-    {},
-  );
+  const [errors, setErrors] = useState<{
+    company?: string;
+    position?: string;
+    contactEmail?: string;
+  }>({});
   const [saving, setSaving] = useState(false);
 
   const set =
@@ -93,12 +93,15 @@ function DialogForm({ initial, onClose, onSave }: Omit<Props, "open">) {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    const email = (form.contactEmail ?? "").trim();
     const next = {
       company: form.company.trim() ? undefined : "Company is required",
       position: form.position.trim() ? undefined : "Position is required",
+      contactEmail:
+        email && !/^\S+@\S+\.\S+$/.test(email) ? "Invalid email" : undefined,
     };
     setErrors(next);
-    if (next.company || next.position) return;
+    if (next.company || next.position || next.contactEmail) return;
 
     const link = (form.link ?? "").trim();
     setSaving(true);
@@ -107,6 +110,9 @@ function DialogForm({ initial, onClose, onSave }: Omit<Props, "open">) {
       company: form.company.trim(),
       position: form.position.trim(),
       link: link && !/^https?:\/\//i.test(link) ? `https://${link}` : link,
+      contactName: (form.contactName ?? "").trim(),
+      contactEmail: email,
+      contactPhone: (form.contactPhone ?? "").trim(),
     });
     setSaving(false);
   };
@@ -170,6 +176,34 @@ function DialogForm({ initial, onClose, onSave }: Omit<Props, "open">) {
             slotProps={{ inputLabel: { shrink: true } }}
             fullWidth
           />
+
+          <Divider />
+          <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
+            Contact person
+          </Typography>
+
+          <TextField
+            label="Name"
+            value={form.contactName ?? ""}
+            onChange={set("contactName")}
+            fullWidth
+          />
+          <TextField
+            label="Email"
+            value={form.contactEmail ?? ""}
+            onChange={set("contactEmail")}
+            error={!!errors.contactEmail}
+            helperText={errors.contactEmail}
+            fullWidth
+          />
+          <TextField
+            label="Phone"
+            value={form.contactPhone ?? ""}
+            onChange={set("contactPhone")}
+            fullWidth
+          />
+
+          <Divider />
           <TextField
             label="Notes"
             value={form.notes ?? ""}
@@ -180,14 +214,12 @@ function DialogForm({ initial, onClose, onSave }: Omit<Props, "open">) {
           />
         </Stack>
       </DialogContent>
-      <DialogActions
-        sx={{ px: 3, pb: 2, display: "flex", justifyContent: "space-between" }}
-      >
+      <DialogActions sx={{ px: 3, pb: 2 }}>
+        <Button variant="outlined" onClick={onClose}>
+          Cancel
+        </Button>
         <Button type="submit" variant="contained" disabled={saving}>
           Save
-        </Button>
-        <Button onClick={onClose} variant="outlined">
-          Cancel
         </Button>
       </DialogActions>
     </form>

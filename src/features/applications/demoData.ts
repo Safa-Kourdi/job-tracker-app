@@ -12,6 +12,8 @@ export const DEMO_ITEMS: (ApplicationInput & { daysAgo: number })[] = [
     link: "https://careers.google.com",
     notes: "Applied through LinkedIn",
     followUpDate: day(-3),
+    contactName: "Sara Ahmad",
+    contactEmail: "sara@example.com",
     daysAgo: 2,
   },
   {
@@ -37,6 +39,9 @@ export const DEMO_ITEMS: (ApplicationInput & { daysAgo: number })[] = [
     salary: "$1400",
     notes: "Online technical interview",
     followUpDate: day(-1),
+    contactName: "Omar Khaled",
+    contactEmail: "omar@example.com",
+    contactPhone: "+9715500000",
     daysAgo: 9,
   },
   {
@@ -46,6 +51,8 @@ export const DEMO_ITEMS: (ApplicationInput & { daysAgo: number })[] = [
     salary: "$1800",
     notes: "Talked with the recruiter",
     followUpDate: day(4),
+    contactName: "Lina Hassan",
+    contactEmail: "lina@example.com",
     daysAgo: 12,
   },
   {
@@ -54,6 +61,8 @@ export const DEMO_ITEMS: (ApplicationInput & { daysAgo: number })[] = [
     status: "offer",
     salary: "$2000",
     notes: "Offer received by email",
+    contactName: "Rami Saleh",
+    contactEmail: "rami@example.com",
     daysAgo: 20,
   },
   {

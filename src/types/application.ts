@@ -9,6 +9,9 @@ export interface Application {
   link?: string;
   notes?: string;
   followUpDate?: string;
+  contactName?: string;
+  contactEmail?: string;
+  contactPhone?: string;
   createdAt: number;
 }
 
